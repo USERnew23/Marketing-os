@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>DealRail – Origination OS by Serial Exit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mu:#667085;--bd:#e3e6eb;--ac:#0f766e;--ac2:#ccfbf1;--wa:#b45309}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1116;--card:#171b22;--tx:#eef1f5;--mu:#9aa4b2;--bd:#262c36;--ac:#2dd4bf;--ac2:#0f3a36;--wa:#fbbf24}}
+:root[data-theme="dark"]{--bg:#0e1116;--card:#171b22;--tx:#eef1f5;--mu:#9aa4b2;--bd:#262c36;--ac:#2dd4bf;--ac2:#0f3a36;--wa:#fbbf24}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--bd);background:var(--card);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--ac);color:var(--bg);display:grid;place-items:center;font-weight:800}
+h1{font-size:17px;margin:0}small,.mu{color:var(--mu)}
+nav{display:flex;gap:6px;padding:10px 16px;overflow-x:auto}
+nav button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:99px;font:inherit;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:600}
+main{padding:0 16px 40px;max-width:1100px;margin:auto}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:6px 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.kp b{font-size:21px;display:block}
+.board{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px}
+.col{min-width:220px;flex:1}.col h3{font-size:13px;margin:0 0 8px;display:flex;justify-content:space-between}
+.deal{margin-bottom:8px}.deal b{display:block}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--ac2);color:var(--ac);font-weight:600}
+button.s{border:1px solid var(--bd);background:none;color:var(--tx);border-radius:8px;padding:5px 9px;font:inherit;font-size:12px;cursor:pointer;margin:6px 4px 0 0}
+button.p{background:var(--ac);color:var(--bg);border:0;border-radius:9px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;width:100%}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+pre{white-space:pre-wrap;font:inherit;background:var(--bg);padding:10px;border-radius:8px;margin:8px 0}
+.step{display:flex;gap:10px;margin:8px 0}.n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ac2);color:var(--ac);display:grid;place-items:center;font-weight:700;font-size:13px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--bd);font-size:14px}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script></head><body>
+<header><div class="logo">D</div><div><h1>DealRail</h1><small>Origination OS · by Serial Exit</small></div></header>
+<nav id="nav"></nav><main id="m"></main>
+<script>
+var ST=["Reach lawyers & CAs","CA referral","File taken","Banker appointed","One-pager to investors","Meetings & team shifts","Closed"];
+var SV={Debt:"Debt funding",AIF:"AIF funding",MA:"M&A"};
+var D=[{id:1,n:"Mumbai residential project",sv:"Debt",cr:40,st:2,p:"CA Shah"},{id:2,n:"Healthcare fintech target",sv:"MA",cr:120,st:4,p:"LinkedIn"},{id:3,n:"Pune warehouse fund",sv:"AIF",cr:60,st:1,p:"Adv. Mehta"}];
+var P=[{n:"CA Shah",t:"CA",r:2,c:0},{n:"Adv. Mehta",t:"Lawyer",r:1,c:0}];
+var L={sent:0,acc:0,rep:0,call:0},tab="Pipeline",fee=2,svf="All",nid=10;
+try{var sv=JSON.parse(localStorage.getItem("dealrail")||"null");if(sv){D=sv.D;P=sv.P;L=sv.L;fee=sv.fee}}catch(e){}
+function save(){try{localStorage.setItem("dealrail",JSON.stringify({D:D,P:P,L:L,fee:fee}))}catch(e){}}
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+var TABS=["Pipeline","Scout","Partners","LinkedIn","Mailer","Playbook"];
+function nav(){document.getElementById("nav").innerHTML=TABS.map(function(t){return '<button class="'+(t==tab?"on":"")+'" onclick="go(\''+t+'\')">'+t+'</button>'}).join("")}
+function go(t){tab=t;render()}
+function kpis(){var open=D.filter(function(d){return d.st<6}),v=open.reduce(function(a,d){return a+d.cr},0),cl=D.filter(function(d){return d.st==6});
+var cv=cl.reduce(function(a,d){return a+d.cr},0),f=cv*fee/100;
+return '<div class="kp"><div class="card"><small>Open pipeline</small><b>₹'+v+' Cr</b></div><div class="card"><small>Active files</small><b>'+open.length+'</b></div><div class="card"><small>Closed</small><b>₹'+cv+' Cr</b></div><div class="card"><small>Our fee ('+'<input type="number" value="'+fee+'" min="0" step="0.25" style="width:54px;padding:2px" onchange="fee=+this.value;save();render()">%)</small><b>₹'+f.toFixed(2)+' Cr</b></div><div class="card"><small>Scout payout (10%)</small><b>₹'+(f*.1).toFixed(2)+' Cr</b></div></div>'}
+function pipe(){var h=kpis()+'<div class="card f" style="margin-bottom:12px"><input id="dn" placeholder="Deal / file name"><select id="ds"><option value="Debt">Debt funding</option><option value="AIF">AIF funding</option><option value="MA">M&A</option></select><input id="dc" type="number" placeholder="Size (₹ Cr)"><input id="dp" placeholder="Referred by (CA / lawyer)"><button class="p" onclick="add()">Add file</button></div>';
+h+='<div style="margin-bottom:10px">'+["All","Debt","AIF","MA"].map(function(s){return '<button class="s" style="'+(svf==s?"background:var(--ac);color:var(--bg)":"")+'" onclick="svf=\''+s+'\';render()">'+(s=="All"?"All":SV[s])+'</button>'}).join("")+'</div><div class="board">';
+ST.forEach(function(s,i){var ds=D.filter(function(d){return d.st==i&&(svf=="All"||d.sv==svf)});
+h+='<div class="col"><h3>'+(i+1)+'. '+s+'<span class="mu">'+ds.length+'</span></h3>'+ds.map(function(d){return '<div class="card deal"><b>'+esc(d.n)+'</b><span class="tag">'+SV[d.sv]+'</span> <small>₹'+d.cr+' Cr · '+esc(d.p||"direct")+'</small><br>'+(i>0?'<button class="s" onclick="mv('+d.id+',-1)">←</button>':'')+(i<6?'<button class="s" onclick="mv('+d.id+',1)">Next →</button>':'')+'<button class="s" onclick="rm('+d.id+')">✕</button></div>'}).join("")+'</div>'});
+return h+'</div>'}
+function add(){var n=document.getElementById("dn").value.trim();if(!n)return;var p=document.getElementById("dp").value.trim();D.push({id:nid++,n:n,sv:document.getElementById("ds").value,cr:+document.getElementById("dc").value||0,st:p?1:0,p:p});
+if(p&&!P.some(function(x){return x.n==p}))P.push({n:p,t:"CA",r:0,c:0});if(p)P.forEach(function(x){if(x.n==p)x.r++});save();render()}
+function mv(id,d){D.forEach(function(x){if(x.id==id){x.st=Math.max(0,Math.min(6,x.st+d));if(x.st==6&&d>0)P.forEach(function(p){if(p.n==x.p)p.c++})}});save();render()}
+function rm(id){D=D.filter(function(x){return x.id!=id});save();render()}
+function part(){var h='<div class="card tw"><table><tr><th>Partner</th><th>Type</th><th>Files referred</th><th>Closed</th></tr>'+P.map(function(p){return '<tr><td>'+esc(p.n)+'</td><td>'+p.t+'</td><td>'+p.r+'</td><td>'+p.c+'</td></tr>'}).join("")+'</table></div>';
+return h+'<div class="card" style="margin-top:12px"><b>Scout rule</b><p class="mu">Every CA or lawyer who refers a file earns 10% of Serial Exit’s success fee on close. Disclose it in a signed referral agreement. Partners are added automatically when you log a file with a “Referred by” name.</p></div>'}
+var M=[["Day 0 · Connect","Hi {Name}, I work with promoters on off-market debt, AIF and M&A mandates. Many of your peers refer files to us. Happy to connect."],["Day 2 · Value note","Thanks for connecting, {Name}. We help CAs and lawyers place client files with vetted lenders and funds, with a transparent referral share. Want a one-page overview?"],["Day 5 · Ask","{Name}, do you have a client looking at debt, AIF or a sale in the next 6 months? A 15-minute call is enough to check fit."],["Day 9 · Nudge","Last note from me, {Name}. If it helps, I can send our one-pager and a sample referral agreement. No pressure either way."]];
+function li(){var h='<div class="kp">'+[["sent","Messages sent"],["acc","Accepted"],["rep","Replied"],["call","Calls booked"]].map(function(k){return '<div class="card"><small>'+k[1]+'</small><b>'+L[k[0]]+'</b><button class="s" onclick="L.'+k[0]+'++;save();render()">+1</button></div>'}).join("")+'</div><p class="mu">Reply rate: <b>'+(L.sent?Math.round(L.rep/L.sent*100):0)+'%</b>. A booked call becomes Stage 1 of the pipeline; the flow is the same as Part 1.</p><div class="g">';
+return h+M.map(function(m,i){return '<div class="card"><b>'+m[0]+'</b><pre id="t'+i+'">'+esc(m[1])+'</pre><button class="s" onclick="cp('+i+')">Copy</button></div>'}).join("")+'</div>'}
+function cp(i){var t=document.getElementById("t"+i).textContent;try{navigator.clipboard.writeText(t)}catch(e){}}
+function pb(){var A=["Reach lawyers & CAs (founder-led)","CA refers the client to us","We take the file and check the basics","Appoint an investment banker","Send the one-pager to investors","Meetings and final team shifts","Close and pay the scout share"];
+return '<div class="card"><b>Part 1 · Referral track</b>'+A.map(function(a,i){return '<div class="step"><span class="n">'+(i+1)+'</span><span>'+a+'</span></div>'}).join("")+'</div><div class="card" style="margin-top:12px"><b>Part 2 · LinkedIn track</b><div class="step"><span class="n">1</span><span>Send outreach sequence (see LinkedIn tab)</span></div><div class="step"><span class="n">2</span><span>Reply or call booked, then continue from Part 1, step 1</span></div></div><div class="card" style="margin-top:12px"><b>Services</b><p class="mu">Debt funding · AIF funding · M&A. Filter the pipeline by service.</p></div>'}
+var R=[],H=[],EC="",TS="Quick intro from Serial Exit, {Name}",TB="Hi {Name},\n\nI’m Brijesh from Serial Exit. We place off-market debt, AIF and M&A files with vetted lenders and funds, and share a disclosed referral fee with partners.\n\nIf you have a client who needs capital or an exit, I can send our one-pager.\n\nRegards,\nBrijesh Patel";
+function q(s){return esc(s).replace(/"/g,"&quot;")}
+function fill(t,r){return t.replace(/\{([^}]+)\}/g,function(m,k){return r[k]!==undefined?r[k]:m})}
+function up(f){if(!f)return;if(!window.XLSX){alert("Excel reader did not load. Check your connection and retry.");return}var fr=new FileReader();fr.onload=function(e){try{var w=XLSX.read(e.target.result,{type:"array"}),rows=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{defval:""});R=rows;H=rows.length?Object.keys(rows[0]):[];EC=H.filter(function(h){return /e-?mail/i.test(h)})[0]||H[0]||"";render()}catch(x){alert("Could not read this file.")}};fr.readAsArrayBuffer(f)}
+function gl(r){return "https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(r[EC])+"&su="+encodeURIComponent(fill(TS,r))+"&body="+encodeURIComponent(fill(TB,r))}
+function gs(){return "function sendAll(){var S="+JSON.stringify(TS)+",B="+JSON.stringify(TB)+",s=SpreadsheetApp.getActiveSheet(),d=s.getDataRange().getValues(),h=d[0],e=h.indexOf("+JSON.stringify(EC)+"),t=h.indexOf(\"Status\");if(t<0){t=h.length;s.getRange(1,t+1).setValue(\"Status\")}\nfor(var i=1;i<d.length;i++){if(d[i][t])continue;var f=function(x){return x.replace(/\\{([^}]+)\\}/g,function(m,k){var j=h.indexOf(k);return j<0?m:d[i][j]})};GmailApp.sendEmail(d[i][e],f(S),f(B));s.getRange(i+1,t+1).setValue(\"Sent\");Utilities.sleep(1500)}}"}
+function ml(){var h='<div class="card"><b>1. Upload your Excel or CSV</b><p class="mu">First row = column names, for example Name, Email, Company. Use them in the template as {Name}, {Company}.</p><input type="file" accept=".xlsx,.xls,.csv" onchange="up(this.files[0])"></div>';if(!R.length)return h;
+var ok=R.filter(function(r){return /^\S+@\S+\.\S+$/.test(String(r[EC]||""))});
+h+='<div class="card" style="margin-top:12px"><b>2. Write the template</b><p class="mu">'+R.length+' rows loaded, '+ok.length+' valid emails. Email column: <select style="width:auto" onchange="EC=this.value;render()">'+H.map(function(c){return '<option'+(c==EC?' selected':'')+'>'+esc(c)+'</option>'}).join("")+'</select></p><div class="mu">Available: '+H.map(function(c){return '{'+esc(c)+'}'}).join(" ")+'</div><p><input value="'+q(TS)+'" oninput="TS=this.value"></p><textarea rows="9" oninput="TB=this.value">'+esc(TB)+'</textarea><p><button class="p" onclick="render()">Update preview</button></p></div>';
+if(ok[0])h+='<div class="card" style="margin-top:12px"><b>3. Preview (row 1)</b><pre><b>To:</b> '+esc(ok[0][EC])+'\n<b>Subject:</b> '+esc(fill(TS,ok[0]))+'\n\n'+esc(fill(TB,ok[0]))+'</pre></div>';
+h+='<div class="card tw" style="margin-top:12px"><b>4. Send</b><p class="mu">One click per email opens a ready Gmail draft. For fully automatic sending, use the script below.</p><table>'+ok.slice(0,100).map(function(r){return '<tr><td>'+esc(r[EC])+'</td><td><a href="'+gl(r).replace(/"/g,"&quot;")+'" target="_blank" rel="noopener">Open in Gmail</a></td></tr>'}).join("")+'</table></div>';
+h+='<div class="card" style="margin-top:12px"><b>Automatic sending (Google Sheets + Apps Script)</b><ol class="mu"><li>Upload your Excel to Google Sheets.</li><li>Extensions → Apps Script, paste this, press Run on sendAll, and approve access.</li><li>It sends from your Gmail, skips rows already marked Sent, and writes Sent in a Status column. Consumer Gmail allows about 100 emails a day, Workspace about 1,500.</li></ol><pre id="tg">'+esc(gs())+'</pre><button class="s" onclick="cp(\'g\')">Copy script</button></div>';return h}
+var SM={"Seller":"MA","Needs funding":"Debt","Investor":"AIF"},lf="All",LD=[{t:"Seller",x:"Edtech for sale: 4,000+ paid students, ₹45 lakh revenue, 40% EBITDA",cr:0.45,s:"Grapevine",u:"https://grapevine.in/post/startup-for-sell-22ab60fa-782f-4187-b9b7-e32fb30cba00"},{t:"Seller",x:"Selling profitable edtech, ₹45 lakh revenue, 30-35% profit, details over DM",cr:0.45,s:"Blind",u:"https://www.teamblind.com/post/selling-profitable-edtech-startup-hpmjrwai"},{t:"Seller",x:"Hyderabad edtech, 20 years old, ₹3 Cr turnover, asking ₹25 Cr for full acquisition",cr:25,s:"SMERGERS",u:"https://www.smergers.com/business/edutech-business-investment-opportunity-in-hyderabad-india/r5u0j"},{t:"Needs funding",x:"Bengaluru M&A advisory firm raising ₹2 Cr for platform and hiring",cr:2,s:"SMERGERS",u:"https://www.smergers.com/business/small-ma-advisory-company-equity-stake-for-sale-in-bengaluru-india/n98y3"},{t:"Needs funding",x:"Hyderabad robot manufacturing startup, pre-revenue, seeking investor",cr:0,s:"SMERGERS",u:"https://www.smergers.com/business/robot-manufacturing-startup-investment-opportunity-in-hyderabad-india/0rj8x/"}];
+try{var s2=JSON.parse(localStorage.getItem("dealrail_ld")||"null");if(s2)LD=s2}catch(e){}
+function sl(){try{localStorage.setItem("dealrail_ld",JSON.stringify(LD))}catch(e){}}
+var QS=[["Needs working capital",'site:linkedin.com/posts "looking for" "working capital" crore'],["Selling a company",'site:linkedin.com/posts "looking to sell" OR "want to sell" company India'],["Investor with a mandate",'site:linkedin.com/posts "looking to invest" crore deeptech'],["Reddit / general asks",'site:reddit.com/r/StartUpIndia OR site:reddit.com/r/indianstartups "looking for" funding crore'],["Real estate debt",'site:linkedin.com/posts "debt funding" "real estate" need crore']];
+var KW=['"working capital" crore "looking for"','"looking to sell" OR "want to sell" company India','"looking to invest" crore deeptech','"looking for funding" crore','"debt funding" "real estate" crore'];
+function gl2(i){window.open("https://www.linkedin.com/search/results/content/?keywords="+encodeURIComponent(KW[i])+"&datePosted=%22past-month%22&sortBy=%22date_posted%22&origin=FACETED_SEARCH","_blank")}
+function gq(i){window.open("https://www.google.com/search?tbs=qdr:w&q="+encodeURIComponent(QS[i][1]),"_blank")}
+function ladd(){var g=function(i){return document.getElementById(i).value.trim()};if(!g("lx"))return;LD.unshift({t:g("lt"),x:g("lx"),cr:+g("lc")||0,s:g("ls")||"Manual",u:g("lu")});sl();render()}
+function lpipe(i){var l=LD[i];D.push({id:nid++,n:l.x.slice(0,60),sv:SM[l.t],cr:l.cr,st:0,p:l.s});save();LD.splice(i,1);sl();tab="Pipeline";render()}
+function ldel(i){LD.splice(i,1);sl();render()}
+function sc(){var h='<div class="card" style="margin-bottom:12px"><b>Lead inbox</b><p class="mu">Posts where someone needs funding, wants to sell, or an investor is hunting deals. Paste a post below, or tap a search to find fresh ones from the last 7 days.</p><div>'+QS.map(function(z,i){return '<button class="s" onclick="gl2('+i+')">'+z[0]+' · LinkedIn ↗</button><button class="s" onclick="gq('+i+')">Google ↗</button>'}).join("")+'</div></div>';
+h+='<div class="card f" style="margin-bottom:12px"><select id="lt"><option>Needs funding</option><option>Seller</option><option>Investor</option></select><input id="lx" placeholder="What the post says"><input id="lc" type="number" placeholder="₹ Cr"><input id="ls" placeholder="Source (LinkedIn, Reddit)"><input id="lu" placeholder="Post link"><button class="p" onclick="ladd()">Add lead</button></div><div style="margin-bottom:10px">'+["All","Needs funding","Seller","Investor"].map(function(t){return '<button class="s" style="'+(lf==t?"background:var(--ac);color:var(--bg)":"")+'" onclick="lf=\'' +t+'\';render()">'+t+'</button>'}).join("")+'</div><div class="g">';
+h+=LD.map(function(l,i){return lf=="All"||l.t==lf?'<div class="card"><span class="tag">'+l.t+'</span> <small>'+esc(l.s)+(l.cr?' · ₹'+l.cr+' Cr':'')+'</small><p style="margin:8px 0">'+esc(l.x)+'</p>'+(l.u?'<a href="'+q(l.u)+'" target="_blank" rel="noopener">Open post ↗</a><br>':'')+'<button class="s" onclick="lpipe('+i+')">→ Pipeline</button><button class="s" onclick="ldel('+i+')">Dismiss</button></div>':""}).join("");
+return h+'</div>'}
+function render(){nav();document.getElementById("m").innerHTML=tab=="Pipeline"?pipe():tab=="Partners"?part():tab=="LinkedIn"?li():tab=="Mailer"?ml():tab=="Scout"?sc():pb()}
+render();
+</script></body></html>
